@@ -213,6 +213,16 @@ _export_keychain_secret() {
 _export_keychain_secret GEMINI_API_KEY
 _export_keychain_secret OPENAI_API_KEY
 unset -f _export_keychain_secret
+
+# Gemini CLI reads these from ~/.gemini/.env, but tools that forward the shell
+# environment (e.g. herdr-team) pass them as empty values, which blocks the .env.
+for _gemini_var in GOOGLE_CLOUD_PROJECT GOOGLE_CLOUD_LOCATION; do
+  if [[ -z "${(P)_gemini_var:-}" && -f "$HOME/.gemini/.env" ]]; then
+    _gemini_val=$(sed -n "s/^${_gemini_var}=//p" "$HOME/.gemini/.env" | tail -n 1)
+    [[ -n "$_gemini_val" ]] && export "$_gemini_var=$_gemini_val"
+  fi
+done
+unset _gemini_var _gemini_val
 # ============================================================================
 # Welcome & Motivation Message
 # ============================================================================
