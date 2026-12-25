@@ -11,8 +11,7 @@ brew "mas"
 brew "libyaml"
 brew "mysql-client"
 
-# AI CLI tools
-brew "gemini-cli"
+# AI CLI tools (antigravity-cli below replaces the disabled gemini-cli formula)
 cask "copilot-cli"
 cask "gcloud-cli"
 

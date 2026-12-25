@@ -34,7 +34,7 @@ tail -f /var/log/colima.log  # Monitor auto-start on boot
 ### Core Files & Their Responsibilities
 
 **Brewfile** - Package manifest
-- Defines all Homebrew packages and casks to install (Git, Node.js, Python, kubectl, Docker, Colima, iTerm2, VS Code, Copilot CLI, Gemini CLI, gcloud)
+- Defines all Homebrew packages and casks to install (Git, Node.js, Python, kubectl, Docker, Colima, iTerm2, VS Code, Copilot CLI, Antigravity CLI, gcloud)
 - Install packages by running `brew bundle --file=Brewfile`
 
 **install.sh** - Main orchestrator script
