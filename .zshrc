@@ -203,6 +203,16 @@ NC='\033[0m'
 setopt PROMPT_SUBST
 PS1="%F{cyan}%n%f:%F{blue}%~%f\$(git_branch)\$(kubernetes_context)%F{yellow}%f "
 
+# API keys are read from the macOS Keychain; never hard-code them here.
+# Store one with: security add-generic-password -a "$USER" -s GEMINI_API_KEY -w
+# ANTHROPIC_API_KEY is intentionally not exported: it would override the Claude Code login.
+_export_keychain_secret() {
+  local value
+  value=$(security find-generic-password -a "$USER" -s "$1" -w 2>/dev/null) && export "$1=$value"
+}
+_export_keychain_secret GEMINI_API_KEY
+_export_keychain_secret OPENAI_API_KEY
+unset -f _export_keychain_secret
 # ============================================================================
 # Welcome & Motivation Message
 # ============================================================================

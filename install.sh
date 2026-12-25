@@ -184,12 +184,13 @@ echo ""
 echo "=== Setting up VS Code ==="
 
 if command -v code &> /dev/null; then
-  code --install-extension vscodevim.vim --force
-  code --install-extension Continue.continue --force
+  while IFS= read -r extension; do
+    [[ -n "${extension}" ]] && code --install-extension "${extension}" --force
+  done < <(sed -n '/"recommendations"[[:space:]]*:/,/]/s/^[[:space:]]*"\([^"]*\)"[,[:space:]]*$/\1/p' "${SCRIPT_DIR}/.vscode/extensions.json")
   echo "[OK] VS Code extensions installed"
 else
   echo "Warning: VS Code CLI (code) not found. Skipping extension installation."
-  echo "Install VS Code first, then run: code --install-extension Continue.continue"
+  echo "Install VS Code first, then run: ./install.sh"
 fi
 
 # ============================================================================
@@ -390,6 +391,8 @@ GitHub Copilot CLI:
 
 VS Code:
   code --list-extensions  # List installed extensions
+  Tokyo Night             # Dark theme with Material Icon Theme
+  GitLens / Error Lens    # Git history and inline diagnostics
   Continue                # Continue extension with Ollama
 
 Vim / Neovim:

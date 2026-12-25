@@ -73,9 +73,9 @@ source ~/.zshrc
    - Homebrew cask の `copilot-cli` をインストール
 
 8. **VS Code のセットアップ**
-   - Vim 拡張機能と Continue 拡張機能をインストール
-   - `.vscode/extensions.json` の推奨拡張機能をインストール
-   - `.vscode/settings.json` で Vim モードを有効化
+   - Tokyo Night のダークテーマと Material Icon Theme を設定
+   - Vim / Continue / GitLens / Error Lens / Python / YAML / Docker の拡張機能をインストール
+   - ブラケット強調、Sticky Scroll、ミニマップ、インライン補完などを設定
 
 9. **Vim / Neovim のセットアップ**
    - Homebrew で `neovim` / `fzf` / `ripgrep` をインストール
@@ -112,9 +112,9 @@ Colima が Apple Silicon なら `vz` + `virtiofs`、Intel なら `qemu` を自�
 - 便利なシェル関数
 
 ### .vscode/extensions.json と .vscode/settings.json
-VS Code の拡張機能とワークスペース設定を管理します。Vim モードに加えて Continue を導入します。
+VS Code の拡張機能とワークスペース設定を管理します。Tokyo Night のダークテーマ、Material のファイルアイコン、Vim キーバインドに加えて、Continue、GitLens、Error Lens、Python / Pylance、YAML、Docker の開発支援を導入します。エディターにはミニマップ、ブラケット強調、Sticky Scroll、100文字ルーラー、インライン補完を設定しています。
 
-新しい環境では `./install.sh` 実行時に拡張機能がインストールされます。VS Code CLI が見つからない場合は、VS Code のコマンドパレットから `Shell Command: Install 'code' command in PATH` を実行してから、再度 `./install.sh` を実行してください。
+新しい環境では `./install.sh` 実行時に `.vscode/extensions.json` の推奨拡張機能がインストールされます。VS Code CLI が見つからない場合は、VS Code のコマンドパレットから `Shell Command: Install 'code' command in PATH` を実行してから、再度 `./install.sh` を実行してください。
 
 ### vim/vimrc
 Vim と Neovim 共通で使う設定ファイル。`install.sh` 実行時に `~/.vimrc` と `~/.config/nvim/init.vim` の両方へコピーされます。

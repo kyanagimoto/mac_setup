@@ -46,6 +46,10 @@ tail -f /var/log/colima.log  # Monitor auto-start on boot
 - Backs up existing `.zshrc` before copying new one
 - Installs optional tools: nvm (Node Version Manager)
 
+**.vscode/** - VS Code workspace configuration
+- `settings.json` applies the Tokyo Night theme, Material icons, Vim mode, and editor productivity settings
+- `extensions.json` is the source of truth for recommended extensions; `install.sh` installs that list when the `code` CLI is available
+
 **.zshrc** - Comprehensive shell configuration
 - Homebrew environment setup (handles both Apple Silicon `/opt/homebrew` and Intel `/usr/local`)
 - NVM (Node Version Manager) integration

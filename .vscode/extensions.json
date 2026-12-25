@@ -1,6 +1,14 @@
 {
   "recommendations": [
     "vscodevim.vim",
-    "Continue.continue"
+    "Continue.continue",
+    "enkia.tokyo-night",
+    "PKief.material-icon-theme",
+    "eamodio.gitlens",
+    "usernamehw.errorlens",
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "redhat.vscode-yaml",
+    "ms-azuretools.vscode-docker"
   ]
 }
