@@ -40,7 +40,7 @@ There is no way to run "one test". To exercise a single section of `install.sh`,
 | `keyboard/com.mac-setup.keyboard.plist` | `~/Library/LaunchAgents/com.mac-setup.keyboard.plist` (Caps Lock → Control mapping at login) |
 | *(generated inline by install.sh)* | `~/Library/LaunchAgents/com.mac-setup.colima.plist` |
 
-The installer's phases run in a fixed order and each is independently skippable: Homebrew bootstrap → `brew bundle` → Colima config + LaunchAgent → keyboard LaunchAgent → zsh → VS Code extensions → Continue config → Vim/Neovim (incl. vim-plug bootstrap and headless `:PlugInstall`) → optional tools (nvm) → summary heredoc.
+The installer's phases run in a fixed order and each is independently skippable: Homebrew bootstrap → `brew bundle` → Colima config + LaunchAgent → keyboard LaunchAgent → zsh → VS Code extensions → Continue config → AI CLI guided setup (Claude Code / Copilot CLI / Gemini CLI: interactive install + sign-in; configured items ask before updating, default no; non-interactive runs skip all prompts; Gemini's `~/.gemini/.env` project ID comes from `$GOOGLE_CLOUD_PROJECT`, the existing file, `gcloud config` or user input, never committed) → Vim/Neovim (incl. vim-plug bootstrap and headless `:PlugInstall`) → optional tools (nvm) → summary heredoc.
 
 ### Invariants to preserve when editing `install.sh`
 

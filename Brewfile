@@ -11,6 +11,11 @@ brew "mas"
 brew "libyaml"
 brew "mysql-client"
 
+# AI CLI tools
+brew "gemini-cli"
+cask "copilot-cli"
+cask "gcloud-cli"
+
 # Vim / Neovim
 brew "neovim"
 brew "fzf"

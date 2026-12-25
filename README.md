@@ -303,6 +303,30 @@ Thinking modeで処理が止まって見える場合は、設定のReasoningを�
 code --install-extension Continue.continue
 ```
 
+### AI CLI（Claude Code / Copilot CLI / Gemini CLI）のセットアップ
+
+`install.sh` は、ターミナルから実行した場合に限り、各 CLI のインストールとサインインを対話形式で案内します。
+
+- 未インストール・未サインインの項目は、実行するか確認します（既定は Yes）。
+- すでに設定済みの項目は、状態を表示したうえで「更新するか」を確認します（既定は No）。
+- 非対話環境（パイプ実行など）では確認をすべてスキップし、何も変更しません。
+
+| ツール | 案内される内容 |
+| --- | --- |
+| Claude Code | 未導入なら `brew install --cask claude-code`、`claude auth login` |
+| Copilot CLI | `copilot login` |
+| Gemini CLI | `~/.gemini/settings.json`（認証方式 `vertex-ai`）、`~/.gemini/.env`（プロジェクトID・ロケーション）、`gcloud auth application-default login`、任意で Keychain の `GEMINI_API_KEY` |
+
+Gemini のプロジェクトIDはリポジトリに保存せず、環境変数 `GOOGLE_CLOUD_PROJECT`、既存の `~/.gemini/.env`、`gcloud config` の順に既定値として提示し、入力で上書きできます。ロケーションの既定値は `global` です。
+
+API キーは `.zshrc` に書かず、macOS Keychain から読み込みます。手動で登録・更新する場合は次のとおりです。
+
+```bash
+security add-generic-password -U -a "$USER" -s GEMINI_API_KEY -w
+```
+
+`ANTHROPIC_API_KEY` は Claude Code のログインより優先されてしまうため、意図的に export していません。
+
 ### macOS
 
 ```bash

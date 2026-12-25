@@ -221,6 +221,167 @@ else
 fi
 
 # ============================================================================
+# Setup AI CLI tools (Claude Code, GitHub Copilot CLI, Gemini CLI)
+# ============================================================================
+
+echo ""
+echo "=== Setting up AI CLI tools ==="
+
+# Ask a yes/no question. $2 is the default answer (y or n).
+# Non-interactive runs answer "no" so nothing is installed or changed unattended.
+ask_yes_no() {
+  local prompt="$1" default="$2" reply hint="[y/N]"
+  [[ "${default}" == "y" ]] && hint="[Y/n]"
+  [[ -t 0 ]] || return 1
+  read -r -p "${prompt} ${hint} " reply || reply=""
+  reply="${reply:-${default}}"
+  [[ "${reply}" =~ ^[Yy] ]]
+}
+
+if [[ ! -t 0 ]]; then
+  echo "Non-interactive shell detected. Skipping prompts for AI CLI install/sign-in."
+  echo "Re-run ./install.sh from a terminal to be guided through them."
+fi
+
+# --- Claude Code ---
+echo "--- Claude Code ---"
+if ! command -v claude >/dev/null 2>&1; then
+  if ask_yes_no "Claude Code is not installed. Install it with Homebrew?" y; then
+    brew install --cask claude-code || echo "Warning: Failed to install Claude Code."
+  fi
+fi
+if command -v claude >/dev/null 2>&1; then
+  if claude auth status 2>/dev/null | grep -q '"loggedIn": *true'; then
+    echo "[OK] Claude Code is already signed in."
+    if ask_yes_no "Sign in again?" n; then
+      claude auth login || true
+    fi
+  elif ask_yes_no "Claude Code is not signed in. Sign in now?" y; then
+    claude auth login || true
+  else
+    echo "Claude Code is not signed in. Run 'claude auth login' later."
+  fi
+else
+  echo "Claude Code is not installed. Skipping."
+fi
+
+# --- GitHub Copilot CLI ---
+echo "--- GitHub Copilot CLI ---"
+if command -v copilot >/dev/null 2>&1; then
+  if [[ -f "${HOME}/.copilot/config.json" ]] && tr -d '[:space:]' < "${HOME}/.copilot/config.json" | grep -q '"loggedInUsers":\[{'; then
+    echo "[OK] Copilot CLI is already signed in."
+    if ask_yes_no "Sign in again?" n; then
+      copilot login || true
+    fi
+  elif ask_yes_no "Copilot CLI is not signed in. Sign in now?" y; then
+    copilot login || true
+  else
+    echo "Copilot CLI is not signed in. Run 'copilot login' later."
+  fi
+else
+  echo "Copilot CLI is not installed. Skipping."
+fi
+
+# --- Gemini CLI (Vertex AI) ---
+# The project ID is taken from the local environment and never stored in this repo.
+echo "--- Gemini CLI (Vertex AI) ---"
+GEMINI_DIR="${HOME}/.gemini"
+GEMINI_ENV_FILE="${GEMINI_DIR}/.env"
+GEMINI_SETTINGS_FILE="${GEMINI_DIR}/settings.json"
+
+if command -v gemini >/dev/null 2>&1; then
+  mkdir -p "${GEMINI_DIR}"
+
+  if [[ ! -f "${GEMINI_SETTINGS_FILE}" ]]; then
+    cat > "${GEMINI_SETTINGS_FILE}" <<'JSON'
+{
+  "security": {
+    "auth": {
+      "selectedType": "vertex-ai"
+    }
+  }
+}
+JSON
+    echo "[OK] Created ${GEMINI_SETTINGS_FILE} (auth: vertex-ai)"
+  else
+    echo "${GEMINI_SETTINGS_FILE} already exists. Keeping it."
+  fi
+
+  GEMINI_CONFIGURE=false
+  GEMINI_CUR_PROJECT=""
+  GEMINI_CUR_LOCATION=""
+  if [[ -f "${GEMINI_ENV_FILE}" ]]; then
+    GEMINI_CUR_PROJECT="$(sed -n 's/^GOOGLE_CLOUD_PROJECT=//p' "${GEMINI_ENV_FILE}")"
+    GEMINI_CUR_LOCATION="$(sed -n 's/^GOOGLE_CLOUD_LOCATION=//p' "${GEMINI_ENV_FILE}")"
+    echo "[OK] ${GEMINI_ENV_FILE} exists (project: ${GEMINI_CUR_PROJECT:-unset}, location: ${GEMINI_CUR_LOCATION:-unset})"
+    if ask_yes_no "Update project/location?" n; then
+      GEMINI_CONFIGURE=true
+    fi
+  else
+    GEMINI_CONFIGURE=true
+  fi
+
+  if [[ "${GEMINI_CONFIGURE}" == true ]]; then
+    GEMINI_PROJECT="${GOOGLE_CLOUD_PROJECT:-${GEMINI_CUR_PROJECT}}"
+    if [[ -z "${GEMINI_PROJECT}" ]] && command -v gcloud >/dev/null 2>&1; then
+      GEMINI_PROJECT="$(gcloud config get-value project 2>/dev/null || true)"
+    fi
+    GEMINI_LOCATION="${GOOGLE_CLOUD_LOCATION:-${GEMINI_CUR_LOCATION:-global}}"
+
+    if [[ -t 0 ]]; then
+      while :; do
+        read -r -p "Google Cloud project ID [${GEMINI_PROJECT}]: " GEMINI_INPUT || GEMINI_INPUT=""
+        GEMINI_PROJECT="${GEMINI_INPUT:-${GEMINI_PROJECT}}"
+        [[ -n "${GEMINI_PROJECT}" ]] && break
+        echo "Project ID is required."
+      done
+      read -r -p "Vertex AI location [${GEMINI_LOCATION}]: " GEMINI_INPUT || GEMINI_INPUT=""
+      GEMINI_LOCATION="${GEMINI_INPUT:-${GEMINI_LOCATION}}"
+    fi
+
+    if [[ -n "${GEMINI_PROJECT}" ]]; then
+      if [[ -f "${GEMINI_ENV_FILE}" ]]; then
+        cp "${GEMINI_ENV_FILE}" "${GEMINI_ENV_FILE}.backup.$(date +%Y%m%d_%H%M%S)"
+      fi
+      printf 'GOOGLE_CLOUD_PROJECT=%s\nGOOGLE_CLOUD_LOCATION=%s\n' \
+        "${GEMINI_PROJECT}" "${GEMINI_LOCATION}" > "${GEMINI_ENV_FILE}"
+      chmod 600 "${GEMINI_ENV_FILE}"
+      echo "[OK] Wrote ${GEMINI_ENV_FILE}"
+    else
+      echo "Warning: No Google Cloud project given. Set GOOGLE_CLOUD_PROJECT or run 'gcloud config set project <id>', then re-run."
+    fi
+  fi
+
+  # Vertex AI authenticates with Application Default Credentials
+  GCLOUD_ADC_FILE="${HOME}/.config/gcloud/application_default_credentials.json"
+  if command -v gcloud >/dev/null 2>&1; then
+    if [[ -f "${GCLOUD_ADC_FILE}" ]]; then
+      echo "[OK] Google Cloud application default credentials found."
+      if ask_yes_no "Sign in again?" n; then
+        gcloud auth application-default login || true
+      fi
+    elif ask_yes_no "Google Cloud credentials not found. Sign in now?" y; then
+      gcloud auth application-default login || true
+    fi
+  else
+    echo "Warning: gcloud not found. Install it (cask gcloud-cli) to use Vertex AI."
+  fi
+
+  # Optional: API key kept in the Keychain (loaded by .zshrc), not needed for Vertex AI
+  GEMINI_KEYCHAIN_USER="${USER:-$(id -un)}"
+  if security find-generic-password -a "${GEMINI_KEYCHAIN_USER}" -s GEMINI_API_KEY >/dev/null 2>&1; then
+    echo "[OK] GEMINI_API_KEY is stored in the Keychain."
+    if ask_yes_no "Replace it?" n; then
+      security add-generic-password -U -a "${GEMINI_KEYCHAIN_USER}" -s GEMINI_API_KEY -w || true
+    fi
+  elif ask_yes_no "Store a GEMINI_API_KEY in the Keychain (optional)?" n; then
+    security add-generic-password -U -a "${GEMINI_KEYCHAIN_USER}" -s GEMINI_API_KEY -w || true
+  fi
+else
+  echo "Gemini CLI is not installed. Skipping."
+fi
+
+# ============================================================================
 # Setup Neovim / Vim configuration
 # ============================================================================
 
@@ -337,6 +498,10 @@ cat <<'NOTE'
   * vim-surround, vim-commentary, auto-pairs, indentLine
   * coc.nvim (autocompletion / LSP, uses your installed Node.js)
 - Continue extension configuration (~/.continue/config.yaml)
+- Guided setup for AI CLIs (Claude Code, Copilot CLI, Gemini CLI): install and
+  sign-in are offered interactively; already-configured items ask before updating.
+  Gemini uses Vertex AI (~/.gemini/settings.json, ~/.gemini/.env; project ID
+  entered or taken from your local gcloud config)
 
 === Next Steps ===
 1. Reload your shell:

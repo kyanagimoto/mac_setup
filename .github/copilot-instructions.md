@@ -34,7 +34,7 @@ tail -f /var/log/colima.log  # Monitor auto-start on boot
 ### Core Files & Their Responsibilities
 
 **Brewfile** - Package manifest
-- Defines all Homebrew packages and casks to install (Git, Node.js, Python, kubectl, Docker, Colima, iTerm2, VS Code, Copilot CLI)
+- Defines all Homebrew packages and casks to install (Git, Node.js, Python, kubectl, Docker, Colima, iTerm2, VS Code, Copilot CLI, Gemini CLI, gcloud)
 - Install packages by running `brew bundle --file=Brewfile`
 
 **install.sh** - Main orchestrator script
@@ -44,6 +44,7 @@ tail -f /var/log/colima.log  # Monitor auto-start on boot
 - Creates LaunchAgent (`com.mac-setup.colima.plist`) to auto-start Colima on macOS boot
 - Installs `keyboard/com.mac-setup.keyboard.plist` as a LaunchAgent to map Caps Lock to Control at login
 - Backs up existing `.zshrc` before copying new one
+- Guided, interactive setup of Claude Code (`brew install --cask claude-code` if missing, `claude auth login`), Copilot CLI (`copilot login`) and Gemini CLI (Vertex AI: creates `~/.gemini/settings.json` and `~/.gemini/.env`, runs `gcloud auth application-default login`); unconfigured items prompt with default yes, already-configured items ask before updating (default no), and non-interactive runs skip every prompt. The Gemini project ID comes from `$GOOGLE_CLOUD_PROJECT`, the existing `.env`, `gcloud config` or user input and is never committed (the repo is public)
 - Installs optional tools: nvm (Node Version Manager)
 
 **.vscode/** - VS Code workspace configuration
@@ -60,6 +61,7 @@ tail -f /var/log/colima.log  # Monitor auto-start on boot
 - Git aliases (`gs`, `ga`, `gc`, `gp`, `gl`, `gb`, `gco`)
 - Utility functions: `dockerclean()`, `kctx()`, `kgetlogs()`
 - Custom prompt with git branch display
+- API keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`) are loaded from the macOS Keychain, never hard-coded; `ANTHROPIC_API_KEY` is deliberately not exported because it would override the Claude Code login
 - macOS-specific aliases (`hidefiles`, `showfiles`)
 
 ### colima.yaml
